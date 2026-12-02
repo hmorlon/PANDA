@@ -45,7 +45,7 @@ sim_MCBD <- function (pars, root.value=0, age.max=50, step.size=0.01, bounds=c(-
       diff_sign[lower.tri(diff_sign)] <- NA
       eq_ind <- which(diff_sign == 0, arr.ind = TRUE, useNames = FALSE)
       for (i in 1:nrow(eq_ind)){diff_sign[eq_ind[i,1],eq_ind[i,2]] <- sign(rnorm(1))}
-      diff_sign[lower.tri(diff_sign)] <- -diff_sign[upper.tri(diff_sign)]
+      diff_sign[lower.tri(diff_sign)] <- -t(diff_sign)[lower.tri(diff_sign)]
       }
     
     #traits loop
