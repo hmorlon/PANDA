@@ -7,7 +7,7 @@ import(glassoFast)
 
 
 importFrom(BB,spg)
-importFrom(bipartite,plotweb)
+importFrom(bipartite,plotweb_deprecated)
 importFrom(cluster,pam)
 importFrom(coda, mcmc.list, mcmc, gelman.diag, densplot)
 importFrom(deSolve, ode)
