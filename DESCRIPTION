@@ -12,7 +12,7 @@ Suggests:
     testthat
 Imports:
 	BB,
-	bipartite (<= 2.24), 
+	bipartite, 
 	cluster, 
 	coda, 
 	deSolve, 
