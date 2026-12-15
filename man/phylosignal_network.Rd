@@ -6,85 +6,82 @@ Compute phylogenetic signal in a bipartite interaction network
 }
 
 \description{
-This function computes the phylogenetic signal in a bipartite interaction network, either the phylogenetic signal in species interactions (do closely related species interact with similar partners?) using Mantel tests, or the phylogenetic signal in the number of partners (i.e. degree; do closely related species interact with the same number of partners?) using Mantel tests or using the Phylogenetic bipartite linear model (PBLM) from Ives and Godfray (2006). 
-Mantel tests measuring the phylogenetic signal in species interactions can be computed using quantified or binary networks, with the Jaccard, Bray-Curtis, or UniFrac ecological distances.
+This function computes phylogenetic signal in a bipartite interaction network, either in species interactions (do closely related species interact with similar partners?) or in the number of partners (i.e. degree; do closely related species interact with the same number of partners?), using Mantel tests.
 
+Mantel tests measuring phylogenetic signal in species interactions can be performed using either quantified or binary networks, with Jaccard, Bray-Curtis, or UniFrac ecological distances.
 }
 
 \usage{
-phylosignal_network(network, tree_A, tree_B = NULL, 
-method = "Jaccard_weighted", nperm = 10000, 
-correlation = "Pearson", only_A = FALSE, permutation = "shuffle")
+phylosignal_network(network, tree_A, tree_B = NULL,
+method = "Jaccard_weighted", nperm = 10000,
+correlation = "Pearson", only_A = FALSE,
+permutation = "shuffle", table_biogeo=NULL)
 }
+
 
 \arguments{
 
 \item{network}{
-a matrix representing the bipartite interaction network with species from guild A in columns and species from guild B in rows. Row names (resp. columns names) must correspond to the tip labels of tree B (resp. tree A).
+a matrix representing the bipartite interaction network, with species from guild A in columns and species from guild B in rows. Row names (resp. column names) must correspond to the tip labels of tree B (resp. tree A).
 }
 \item{tree_A}{
-a phylogenetic tree of guild A (the columns of the interaction network). It must be an object of class "phylo".
+a phylogenetic tree of guild A (corresponding to the columns of the interaction network). It must be an object of class "phylo".
 }
 \item{tree_B}{
-(optional) a phylogenetic tree of guild B (the rows of the interaction network). It must be an object of class "phylo".
+(optional) a phylogenetic tree of guild B (corresponding to the rows of the interaction network). It must be an object of class "phylo".
 }
-
 \item{method}{
-indicates which method is used to compute the phylogenetic signal in species interactions. If you want to perform a Mantel test between the phylogenetic distances and some ecological distances (do closely related species interact with similar partners?), you can choose "Jaccard_weighted" (default) for computing the ecological distances using Jaccard dissimilarities (or "Jaccard_binary" to not take into account the abundances of the interactions), "Bray-Curtis" for computing the Bray-Curtis dissimilarity, or "GUniFrac" for computing the weighted (or generalized) UniFrac distances ("UniFrac_unweighted" to not take into account the interaction abundances).
+indicates which method is used to compute phylogenetic signal in species interactions. To perform a Mantel test between phylogenetic distances and ecological distances (do closely related species interact with similar partners?), you can choose "Jaccard_weighted" (default), which computes ecological distances using weighted Jaccard dissimilarities, or "Jaccard_binary", which does not take interaction abundances into account. Alternatively, you can choose "Bray-Curtis" to compute Bray-Curtis dissimilarities, or "GUniFrac" and "UniFrac_unweighted" to compute weighted (or generalized) and unweighted UniFrac distances, respectively.
 
-Conversely, if you want to evaluate the phylogenetic signal in the number of partners (do closely related species interact with the same number of partners?), you can choose "degree". 
-
-Alternatively (not recommended), you can use the Phylogenetic Bipartite Linear Model "PBLM" (see Ives and Godfray, 2006) or "PBLM_binary" to not consider the abundances of the interactions.
+Alternatively, to evaluate phylogenetic signal in the number of partners (do closely related species interact with the same number of partners?), you can choose "degree".
 }
-
 \item{correlation}{
-(optional) indicates which correlation (R) must be used in the Mantel test, among Pearson (default), Spearman, and Kendall correlations. It only applies for the methods "Jaccard_weighted", "Jaccard_binary", "Bray-Curtis", "GUniFrac", "UniFrac_unweighted", or "degree".
+(optional) indicates which correlation coefficient (R) is used in the Mantel test: Pearson (default), Spearman, or Kendall. This argument only applies to the methods "Jaccard_weighted", "Jaccard_binary", "Bray-Curtis", "GUniFrac", "UniFrac_unweighted", and "degree".
 }
-
 \item{nperm}{
-(optional) a number of permutations to evaluate the significance of the Mantel test. By default, it equals 10,000, but this can be very long for the Kendall correlation. It only applies for the methods "Jaccard_weighted", "Bray-Curtis", "Jaccard_binary", "GUniFrac", "UniFrac_unweighted", or "degree".
+(optional) the number of permutations used to assess the significance of the Mantel test. The default is 10,000, although computation can be particularly time-consuming when using the Kendall correlation. This argument only applies to the methods "Jaccard_weighted", "Bray-Curtis", "Jaccard_binary", "GUniFrac", "UniFrac_unweighted", and "degree".
 }
-
-\item{permutation}{
-(optional) indicates which permutations must be performed to evaluate the significance of the Mantel correlation: either "shuffle" (by default - i.e. random shufflying of the distance matrix) or "nbpartners" (i.e. keeping constant the number of partners per species and shuffling at random their identity).
-}
-
-
 \item{only_A}{
-(optional) indicates whether the signal should be only computed for guild A (and not for guild B). By default, it is computed for both guilds if "tree_B" is provided. 
+(optional) indicates whether phylogenetic signal should only be computed for guild A (and not for guild B). By default, signal is computed for both guilds when "tree_B" is provided.
 }
-
-
+\item{permutation}{
+(optional) indicates which permutations are performed to assess the significance of the Mantel correlation: "shuffle" (default), which randomly shuffles the species labels; "nbpartners", which keeps the number of partners per species of guild A constant while randomly shuffling their identities; or "biogeo", which only shuffles the labels of species from guild A occurring in the same biogeographic area. For the latter, an object "table_biogeo" must be provided.
+}
+\item{table_biogeo}{
+(optional) a dataframe with two columns: a column "species", containing the names of species from guild A, and a column "biogeo", indicating the corresponding biogeographic area of each species. Each species must be assigned to a single biogeographic area. This table is required when nullmodel = "biogeo".
+}
 }
 
 
 \value{
 
-For Mantel tests, the function outputs a vector of up to 8 values: the number of species in guild A ("nb_A"), the number of species in guild B ("nb_B"), the correlation for guild A ("mantel_cor_A"), its associated upper p-value ("pvalue_upper_A", i.e. the fraction of permutations that led to higher correlation values), its associated lower p-value ("pvalue_lower_A", i.e. the fraction of permutations that led to lower correlation values), and (optional) the correlation for guild B ("mantel_cor_B"), its associated upper p-value ("pvalue_upper_B"), and its associated lower p-value ("pvalue_lower_B"),
+For Mantel tests, the function returns a vector containing up to eight values: 
 
-"mantel_cor_A" (or "mantel_cor_B") indicates the strength of the phylogenetic signal in guild A (or B). The upper p-value "pvalue_upper_A" (or "pvalue_upper_B") indicates the significance of the phylogenetic signal in guild A (or B). The lower p-value "pvalue_lower_A" (or "pvalue_lower_B") indicates the significance of the anti-phylogenetic signal in guild A (or B). 
-For instance, if "pvalue_upper_A"<0.05, there is a significant phylogenetic signal in guild A. 
-
-For the PBLM approach (Ives and Godfray, 2006), the function outputs a vector of 8 values: the number of species in guild A ("nb_A"), the number of species in guild B ("nb_B"), the phylogenetic signals in guilds A ("dA") and B ("dB"), the covariance of interaction matrix ("MSETotal"), the mean square error of the complete model ("MSEFull"), the mean square error of model run on star phylogenies ("MSEStar"), and the mean square error of the model assuming strict Brownian motion evolutions ("MSEBase"). The significance of the phylogenetic signal can be evaluated by comparing "MSEFull" and "MSEStar".
-
+\itemize{
+\item the number of species in guild A ("nb_A"), 
+\item the number of species in guild B ("nb_B"), 
+\item the correlation coefficient for guild A ("mantel_cor_A"), 
+\item its associated upper-tail p-value ("p_upper_A", i.e. the fraction of permutations resulting in higher correlation values), 
+\item its associated lower-tail p-value ("p_lower_A", i.e. the fraction of permutations resulting in lower correlation values), 
+\item and, optionally, the corresponding correlation coefficient ("mantel_cor_B") and upper- and lower-tail p-values ("p_upper_B" and "p_lower_B") for guild B.
 }
+
+"mantel_cor_A" (or "mantel_cor_B") indicates the strength of the phylogenetic signal in guild A (or B). The upper-tail p-value ("p_upper_A" or "p_upper_B") indicates the significance of positive phylogenetic signal in guild A (or B), whereas the lower-tail p-value ("p_lower_A" or "p_lower_B") indicates the significance of negative phylogenetic signal (i.e. anti-phylogenetic signal) in guild A (or B).
+
+For instance, if "p_upper_A" < 0.05, there is a significant positive phylogenetic signal in guild A.
+}
+
+
+
 \details{
 
-See the tutorial on GitHub (https://github.com/BPerezLamarque/Phylosignal_network). 
+See the tutorials on GitHub for measuring phylogenetic signal (https://github.com/BPerezLamarque/Phylosignal_network) and accounting for biogeography (https://github.com/BPerezLamarque/Scripts/tree/master/Biogeography_interactions).
 
 }
 \references{
-Perez-Lamarque B, Maliet O, Pichon B, Selosse M-A, Martos F, Morlon H. 2022. Do closely related species interact with similar partners? Testing for phylogenetic signal in bipartite interaction networks. Peer Community Journal, Volume 2, article no. e59. doi : 10.24072/pcjournal.179. https://peercommunityjournal.org/articles/10.24072/pcjournal.179/
+Perez-Lamarque B, Maliet O, Pichon B, Selosse M-A, Martos F, Morlon H. 2022. Do closely related species interact with similar partners? Testing for phylogenetic signal in bipartite interaction networks. Peer Community Journal, Volume 2, article no. e59. doi: 10.24072/pcjournal.179. https://peercommunityjournal.org/articles/10.24072/pcjournal.179/
 
-Goslee, S.C. & Urban, D.L. (2007). The ecodist package for dissimilarity-based analysis of ecological data. J. Stat. Softw., 22, 1–19.
-
-Ives, A.R. & Godfray, H.C.J. (2006). Phylogenetic analysis of trophic associations. Am. Nat., 168, E1–E14.
-
-Kembel, S.W., Cowan, P.D., Helmus, M.R., Cornwell, W.K., Morlon, H., Ackerly, D.D., et al. (2010). Picante: R tools for integrating phylogenies and ecology. Bioinformatics, 26, 1463–1464.
-
-Chen, J., Bittinger, K., Charlson, E.S., Hoffmann, C., Lewis, J., Wu, G.D., et al. (2012). Associating microbiome composition with environmental covariates using generalized UniFrac distances. Bioinformatics, 28, 2106–2113.
-
-
+Ibos Y, Sagnard A, Perez-Lamarque B. 2026. Assessing the effect of biogeography on the evolutionary conservatism of species interactions, bioRxiv, https://doi.org/10.64898/2026.11.30.770173
 
 }
 \author{Benoît Perez-Lamarque}
@@ -93,47 +90,75 @@ Chen, J., Bittinger, K., Charlson, E.S., Hoffmann, C., Lewis, J., Wu, G.D., et a
 }
 \examples{
 
+\donttest{
+# Example 1: Compute phylogenetic signal in species interactions using Mantel tests
+
 # Load the data
 data(mycorrhizal_network)
 
-network <- mycorrhizal_network[[1]] # interaction matrix 
-tree_orchids <- mycorrhizal_network[[2]] # phylogenetic tree (phylo object)
-tree_fungi <- mycorrhizal_network[[3]] # phylogenetic tree (phylo object)
+network <- mycorrhizal_network[[1]] # Interaction matrix
+tree_orchids <- mycorrhizal_network[[2]] # Phylogenetic tree of guild A (orchids)
+tree_fungi <- mycorrhizal_network[[3]] # Phylogenetic tree of guild B (fungi)
 
-\donttest{
 
-# Using Mantel tests: 
-
-# Step 1: Phylogenetic signal in species interactions 
+# Step 1: Phylogenetic signal in species interactions
 # (do closely related species interact with similar partners?)
 
-phylosignal_network(network, tree_A = tree_orchids, tree_B = tree_fungi, 
+mantel_result <- phylosignal_network(network, tree_A = tree_orchids, tree_B = tree_fungi,
 method = "GUniFrac", correlation = "Pearson", nperm = 10000) # measured for both guilds
+mantel_result[c("mantel_cor_A", "p_upper_A","mantel_cor_B", "p_upper_B")] 
 
+# Step 2: Assess phylogenetic signal in species interactions while accounting
+# for the number of partners per species
+# Mantel test with permutations that preserve the number of partners per species
 
-# Step 2: Phylogenetic signal in species interactions when accouting 
-# for the signal in the number of partners 
-# Mantel test with permutations that keep constant the number of partners per species
-
-phylosignal_network(network, tree_A = tree_orchids, tree_B = tree_fungi, 
+mantel_result <- phylosignal_network(network, tree_A = tree_orchids, tree_B = tree_fungi,
 method = "GUniFrac", correlation = "Pearson", nperm = 1000, permutation = "nbpartners")
+mantel_result[c("mantel_cor_A", "p_upper_A","mantel_cor_B", "p_upper_B")] 
 
 
-
-# Other: Phylogenetic signal in the number of partners 
+# Other: Phylogenetic signal in the number of partners
 # (do closely related species interact with the same number of partners?)
 
-phylosignal_network(network, tree_A = tree_orchids, method = "degree", 
-correlation = "Pearson", nperm = 10000) # for guild A
-phylosignal_network(t(network), tree_A = tree_fungi, method = "degree", 
-correlation = "Pearson", nperm = 10000) # for guild B
+# for guild A:
+mantel_result <- phylosignal_network(network, tree_A = tree_orchids, method = "degree",
+correlation = "Pearson", nperm = 10000) 
+mantel_result[c("mantel_cor_A", "p_upper_A")] 
 
-
-
-# Alternative using PBLM (not recommended) - very slow 
-
-phylosignal_network(network, tree_A = tree_orchids, tree_B = tree_fungi, method = "PBLM") 
-
+# for guild B:
+mantel_result <-phylosignal_network(t(network), tree_A = tree_fungi, method = "degree",
+correlation = "Pearson", nperm = 10000)
+mantel_result[c("mantel_cor_A", "p_upper_A")] 
 }
+
+
+
+# Example 2: Assess the effect of biogeography on phylogenetic signal in species interactions 
+# using Mantel tests
+
+data("cophylogenetic_system") # Load the data
+
+tree_A <- cophylogenetic_system$tree_A # Phylogenetic tree of clade A
+tree_B <- cophylogenetic_system$tree_B # Phylogenetic tree of clade B
+network <- cophylogenetic_system$network 
+# Interaction network between species of clade A (on columns) and species of clade B (on rows)
+table_biogeo_host <- cophylogenetic_system$table_biogeo_host 
+# A two-column table indicating the biogeographic distribution of each species from guild A
+
+nperm <- 1000 # At least 10,000 permutations are recommended 
+# (1,000 are used here to keep the example computationally fast)
+
+# Run the Mantel test under H0 (random shuffling of species labels)
+mantel_result <- phylosignal_network(network, tree_A, method = "Jaccard_binary", 
+    nperm = nperm, permutation = "shuffle")
+
+# Run the Mantel test under H0 biogeo (biogeography-constrained shuffling of species labels)
+mantel_result_biogeo <- phylosignal_network(network, tree_A, method = "Jaccard_binary", 
+    nperm = nperm, permutation = "biogeo", table_biogeo = table_biogeo_host)
+
+# Compare the results obtained under the two null models
+mantel_result[c("mantel_cor_A", "p_upper_A")] # Test statistic and p-value under H0
+mantel_result_biogeo[c("mantel_cor_A", "p_upper_A")] # Test statistic and p-value under H0 biogeo
+
 }
 

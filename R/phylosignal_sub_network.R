@@ -58,12 +58,12 @@ phylosignal_sub_network <- function(network, tree_A, tree_B=NULL, method = "Jacc
       
       if (nrow(sub_network)>1){
         nb_sub_clades <- nb_sub_clades+1
-        mantel_test <- RPANDA::phylosignal_network(sub_network, sub_host_tree, sub_symbiont_tree, method = method, nperm = nperm, correlation = correlation, permutation = permutation)
+        mantel_test <- phylosignal_network(sub_network, sub_host_tree, sub_symbiont_tree, method = method, nperm = nperm, correlation = correlation, permutation = permutation)
         
         if (degree==TRUE){
           mantel_degree <- rep("NA", 5)
           tryCatch({
-            mantel_degree <- RPANDA::phylosignal_network(sub_network, sub_host_tree, sub_symbiont_tree, method = "degree", nperm = nperm, correlation = correlation)
+            mantel_degree <- phylosignal_network(sub_network, sub_host_tree, sub_symbiont_tree, method = "degree", nperm = nperm, correlation = correlation)
           }, error=function(e){if (verbose) {cat("clade ",i,": ", conditionMessage(e), "\n")}})
           results_sub_clades <- rbind(results_sub_clades, c(i, mantel_test[1:5],NA,NA, mantel_degree[3:5] ))
         }else{
@@ -79,6 +79,7 @@ phylosignal_sub_network <- function(network, tree_A, tree_B=NULL, method = "Jacc
     colnames(results_sub_clades) <- c("node", "nb_A", "nb_B", "mantel_cor", "pvalue_upper", "pvalue_lower", "pvalue_upper_corrected","pvalue_lower_corrected") 
   }
   results_sub_clades <- data.frame(results_sub_clades, stringsAsFactors = FALSE)
+  results_sub_clades$node <- as.integer(as.numeric(results_sub_clades$node))
   results_sub_clades$nb_A <- as.integer(as.numeric(results_sub_clades$nb_A))
   results_sub_clades$nb_B <- as.integer(as.numeric(results_sub_clades$nb_B))
   results_sub_clades$mantel_cor <- as.numeric(results_sub_clades$mantel_cor)

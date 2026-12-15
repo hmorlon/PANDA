@@ -12,3 +12,4 @@ src/RPANDA.so
 src/permute.o
 src/fitness.o
 src/.DS_Store
+.DS_Store
